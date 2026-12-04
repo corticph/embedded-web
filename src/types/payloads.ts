@@ -205,3 +205,18 @@ export interface NavigatePayload {
 export interface SetCredentialsPayload {
   password: string;
 }
+
+// Raw request payload: forwarded to the Corti API as the signed-in user
+export type RawRequestMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export type RawRequestQueryValue = string | number | boolean | string[];
+
+export interface RawRequestPayload {
+  method: RawRequestMethod;
+  /** Path relative to the Corti API base URL, e.g. "/documents/". Absolute URLs are rejected. */
+  path: string;
+  /** Array values repeat the parameter, e.g. `{ label: ["a", "b"] }` sends `label=a&label=b`. */
+  query?: Record<string, RawRequestQueryValue>;
+  /** Sent as a JSON request body. */
+  body?: unknown;
+}

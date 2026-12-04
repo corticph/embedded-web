@@ -24,7 +24,8 @@ export type EmbeddedAction =
   | "getTemplates"
   | "configure"
   | "setCredentials"
-  | "showDeviceLinkQR";
+  | "showDeviceLinkQR"
+  | "rawRequest";
 
 // Base Message Types
 export interface BaseMessage {
@@ -119,6 +120,10 @@ export interface ShowDeviceLinkQRRequest extends EmbeddedRequest {
   action: "showDeviceLinkQR";
 }
 
+export interface RawRequestRequest extends EmbeddedRequest {
+  action: "rawRequest";
+}
+
 // Request/Response/Event type unions
 export type AnyEmbeddedRequest =
   | InitRequest
@@ -135,7 +140,8 @@ export type AnyEmbeddedRequest =
   | GetStatusRequest
   | ConfigureRequest
   | SetCredentialsRequest
-  | ShowDeviceLinkQRRequest;
+  | ShowDeviceLinkQRRequest
+  | RawRequestRequest;
 
 export type AnyEmbeddedResponse = EmbeddedResponse;
 
