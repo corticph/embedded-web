@@ -1,3 +1,5 @@
+import { Corti } from "@corti/sdk";
+
 export interface EmbeddedAgentAuth {
   type: "none" | "inherit";
 }
@@ -29,7 +31,23 @@ export interface EmbeddedAgentDefinition {
   labels?: Record<string, string>;
 }
 
+export type CodingSystem = Corti.CommonCodingSystemEnum;
+
+export const CODING_SYSTEMS: readonly CodingSystem[] = Object.values(Corti.CommonCodingSystemEnum);
+
+export interface CodingExpertConfig {
+  /** Defaults to true. */
+  enabled?: boolean;
+  /** Restricts the coding expert to these coding systems. Null removes the restriction. */
+  systems?: CodingSystem[] | null;
+}
+
+export interface AIChatExpertsConfig {
+  coding?: CodingExpertConfig;
+}
+
 export interface AIChatConfig {
   /** Set to null to restore the default Assistant agent configuration. */
   agent?: EmbeddedAgentDefinition | null;
+  experts?: AIChatExpertsConfig;
 }

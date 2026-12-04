@@ -100,3 +100,11 @@ export interface ConfigureAppResponse {
 export interface ShowDeviceLinkQRResponse {
   status: "approved" | "denied" | "expired" | "dismissed";
 }
+
+export interface RawRequestResponse {
+  /** HTTP status returned by the Corti API, including 4xx and 5xx. */
+  status: number;
+  /** Parsed JSON for JSON responses, text for text responses, base64 string for anything else. */
+  body: unknown;
+  contentType?: string;
+}
