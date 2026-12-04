@@ -70,6 +70,11 @@ const embeddedIntegrationFrameHtml = `<!doctype html>
               isCustom: false
             }
           ]
+        },
+        rawRequest: {
+          status: 200,
+          body: [{ id: 'integration-section', name: 'Integration Section' }],
+          contentType: 'application/json'
         }
       };
 

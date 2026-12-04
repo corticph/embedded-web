@@ -13,6 +13,7 @@ import type {
   Fact,
   KeycloakTokenResponse,
   NavigatePayload,
+  RawRequestPayload,
   SessionConfig,
   SetCredentialsPayload,
   SetInteractionOptionsPayload,
@@ -94,6 +95,12 @@ const credentialsPayload: SetCredentialsPayload = {
 
 const navigatePayload: NavigatePayload = {
   path: "/summary",
+};
+
+const rawRequestPayload: RawRequestPayload = {
+  method: "GET",
+  path: "/documents/sections/",
+  query: { lang: ["en", "de"], published: true },
 };
 
 function waitForEmbeddedEvent(
@@ -239,6 +246,15 @@ describe("CortiEmbedded browser integration", () => {
     );
     expect(templates.templates[0].id).to.equal("integration-template");
 
+    const rawResponse = await captureRequest(el, requestEvents, () =>
+      el.rawRequest(rawRequestPayload),
+    );
+    expect(rawResponse).to.deep.equal({
+      status: 200,
+      body: [{ id: "integration-section", name: "Integration Section" }],
+      contentType: "application/json",
+    });
+
     expect(
       requestEvents.map(({ action, hasRequestId, version }) => ({
         action,
@@ -311,6 +327,11 @@ describe("CortiEmbedded browser integration", () => {
         hasRequestId: true,
         version: "v1",
       },
+      {
+        action: "rawRequest",
+        hasRequestId: true,
+        version: "v1",
+      },
     ]);
     expect(requestEvents[0].payload).to.deep.include(authPayload);
     expect(requestEvents[1].payload).to.deep.equal(createInteractionPayload);
@@ -324,6 +345,7 @@ describe("CortiEmbedded browser integration", () => {
     expect(requestEvents[9].payload).to.deep.equal(interactionOptionsPayload);
     expect(requestEvents[10].payload).to.deep.equal(credentialsPayload);
     expect(requestEvents[11].payload).to.deep.equal({});
+    expect(requestEvents[13].payload).to.deep.equal(rawRequestPayload);
   });
 
   it("surfaces events emitted by the embedded iframe", async () => {
