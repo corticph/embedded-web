@@ -256,6 +256,9 @@ export interface UseCortiEmbeddedApiResult {
   showDeviceLinkQR: (
     ...args: Parameters<CortiEmbeddedReactRef["showDeviceLinkQR"]>
   ) => ReturnType<CortiEmbeddedReactRef["showDeviceLinkQR"]>;
+  rawRequest: (
+    ...args: Parameters<CortiEmbeddedReactRef["rawRequest"]>
+  ) => ReturnType<CortiEmbeddedReactRef["rawRequest"]>;
   show: (
     ...args: Parameters<CortiEmbeddedReactRef["show"]>
   ) => ReturnType<CortiEmbeddedReactRef["show"]>;
@@ -301,6 +304,7 @@ export function useCortiEmbeddedApi(
       getTemplates: (...args) => getInstance().getTemplates(...args),
       setCredentials: (...args) => getInstance().setCredentials(...args),
       showDeviceLinkQR: (...args) => getInstance().showDeviceLinkQR(...args),
+      rawRequest: (...args) => getInstance().rawRequest(...args),
       show: (...args) => getInstance().show(...args),
       hide: (...args) => getInstance().hide(...args),
     }),

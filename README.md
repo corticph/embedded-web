@@ -373,6 +373,29 @@ const { templates } = await component.getTemplates();
 
 Each template has `id`, `name`, `language`, and `isCustom`, plus optional `description`, `templateType`, `outputLanguages`, and `sections`.
 
+#### rawRequest
+
+Calls a [Corti API](https://docs.corti.ai/api-reference) endpoint as the signed-in user. The Assistant adds the access token and `Tenant-Name` header, so your application never handles a Corti API token. It must be enabled for your tenant.
+
+```javascript
+const response = await component.rawRequest({
+  method: "GET",
+  path: "/documents/sections/",
+  query: { lang: ["de", "en"], published: true },
+});
+
+if (response.status === 200) {
+  console.log(response.body); // list of template sections
+}
+```
+
+- `method`: `GET`, `POST`, `PUT`, `PATCH` or `DELETE`.
+- `path`: relative to the Corti API base URL, as in the API reference. Absolute URLs are rejected.
+- `query` (optional): an array value repeats the parameter, so `lang: ["de", "en"]` sends `lang=de&lang=en`.
+- `body` (optional): sent as JSON.
+
+Returns `{ status, body, contentType? }`. `body` is parsed JSON for JSON responses, text for text responses, and a base64 string for anything else. Corti API errors such as `404` resolve with their `status` and error body, so check `status` before using `body`. The promise rejects only when the request does not reach the Corti API, for example with `FORBIDDEN` when `rawRequest` is not enabled for your tenant or `INVALID_PAYLOAD` for an absolute URL.
+
 ## Architecture
 
 The component uses a `PostMessageHandler` utility class that:
@@ -386,7 +409,7 @@ The component uses a `PostMessageHandler` utility class that:
 
 The React component (`CortiEmbeddedReact`) is available as an additional export and provides:
 
-- **Hook-based API access**: `useCortiEmbeddedApi(ref)` exposes instance-bound methods (`auth`, `navigate`, `createInteraction`, `showDeviceLinkQR`, etc.)
+- **Hook-based API access**: `useCortiEmbeddedApi(ref)` exposes instance-bound methods (`auth`, `navigate`, `createInteraction`, `showDeviceLinkQR`, `rawRequest`, etc.)
 - **Generic event stream**: `onEvent` receives the wrapper's `event` `CustomEvent`, with `event.detail` shaped as `{ name, payload }`
 - **Status hook**: `useCortiEmbeddedStatus(ref)` keeps latest status/reactive state
 - **Multi-instance safety**: API methods are scoped to the ref you pass

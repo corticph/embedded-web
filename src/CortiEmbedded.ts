@@ -14,6 +14,8 @@ import type {
   CreateInteractionResponse,
   DeviceLinkTokenResponse,
   NavigatePayload,
+  RawRequestPayload,
+  RawRequestResponse,
   SetInteractionOptionsPayload,
   SetCredentialsPayload,
   CortiEmbeddedAPI,
@@ -719,6 +721,38 @@ export class CortiEmbedded extends LitElement implements CortiEmbeddedAPI {
       throw new Error(response.error);
     } catch (error) {
       const formattedError = formatError(error, "Failed to get templates");
+      throw new Error(JSON.stringify(formattedError));
+    }
+  }
+
+  /**
+   * Send a request to the Corti API as the signed-in user
+   * @param request Method, path relative to the Corti API base URL, query and JSON body
+   * @returns Promise resolving to the Corti API's status, body and content type
+   */
+  async rawRequest(request: RawRequestPayload): Promise<RawRequestResponse> {
+    if (!this.postMessageHandler) {
+      throw new Error("Component not ready");
+    }
+
+    try {
+      // No timeout: slow Corti API calls must not reject while a mutation may still succeed.
+      const response = await this.postMessageHandler.postMessage(
+        {
+          type: "CORTI_EMBEDDED",
+          version: "v1",
+          action: "rawRequest",
+          payload: request,
+        },
+        null,
+      );
+
+      if (response.success && response.payload) {
+        return response.payload as RawRequestResponse;
+      }
+      throw new Error(response.error);
+    } catch (error) {
+      const formattedError = formatError(error, "Failed to send raw request");
       throw new Error(JSON.stringify(formattedError));
     }
   }

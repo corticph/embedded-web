@@ -17,6 +17,7 @@ import type {
   Fact,
   KeycloakTokenResponse,
   NavigatePayload,
+  RawRequestPayload,
   SetInteractionOptionsPayload,
   SetCredentialsPayload,
 } from "./payloads.js";
@@ -28,6 +29,7 @@ import type {
   CreateInteractionResponse,
   GetStatusResponse,
   GetTemplatesResponse,
+  RawRequestResponse,
   ShowDeviceLinkQRResponse,
 } from "./responses.js";
 
@@ -94,6 +96,7 @@ export interface CortiEmbeddedV1API {
   getStatus(): Promise<GetStatusResponse>;
   getTemplates(): Promise<GetTemplatesResponse>;
   showDeviceLinkQR(payload: DeviceLinkTokenResponse): Promise<ShowDeviceLinkQRResponse>;
+  rawRequest(payload: RawRequestPayload): Promise<RawRequestResponse>;
 }
 export interface CortiEmbeddedWindowAPI {
   v1: CortiEmbeddedV1API;
@@ -217,4 +220,13 @@ export interface CortiEmbeddedAPI {
   hide(): void;
 
   showDeviceLinkQR(payload: DeviceLinkTokenResponse): Promise<ShowDeviceLinkQRResponse>;
+
+  /**
+   * Send a request to the Corti API as the signed-in user.
+   * Corti API error statuses resolve as `{ status, body }`; the promise rejects only
+   * when the request does not reach the Corti API.
+   * @param request Method, path relative to the Corti API base URL, query and JSON body
+   * @returns Promise resolving to the Corti API's status, body and content type
+   */
+  rawRequest(request: RawRequestPayload): Promise<RawRequestResponse>;
 }

@@ -650,6 +650,79 @@ describe("CortiEmbedded", () => {
     ]);
   });
 
+  describe("rawRequest", () => {
+    const request = { method: "GET" as const, path: "/documents/sections/" };
+
+    async function mountWithResponder(
+      respond: (msg: { action: string }) => Promise<unknown>,
+    ) {
+      const el = await fixture<CortiEmbedded>(
+        html`<corti-embedded baseurl=${validBaseURL}></corti-embedded>`,
+      );
+      const timeouts: Array<number | null | undefined> = [];
+      (el as any).postMessageHandler = {
+        postMessage: (msg: { action: string }, timeout?: number | null) => {
+          timeouts.push(timeout);
+          return respond(msg);
+        },
+        destroy: () => {},
+        ready: true,
+      };
+      return { el, timeouts };
+    }
+
+    it("disables the default postMessage timeout", async () => {
+      const { el, timeouts } = await mountWithResponder(async () => ({
+        success: true,
+        payload: { status: 200, body: [] },
+      }));
+
+      await el.rawRequest(request);
+
+      expect(timeouts).to.deep.equal([null]);
+    });
+
+    for (const payload of [
+      {
+        status: 404,
+        body: { detail: "Not found" },
+        contentType: "application/json",
+      },
+      { status: 500, body: "Internal Server Error", contentType: "text/plain" },
+    ]) {
+      it(`resolves Corti API ${payload.status} responses unchanged`, async () => {
+        const { el } = await mountWithResponder(async () => ({
+          success: true,
+          payload,
+        }));
+
+        expect(await el.rawRequest(request)).to.deep.equal(payload);
+      });
+    }
+
+    for (const code of ["FORBIDDEN", "INVALID_PAYLOAD"]) {
+      it(`rejects ${code} protocol failures with the error code`, async () => {
+        const { el } = await mountWithResponder(() =>
+          // PostMessageHandler.handleResponse rejects with a plain object, not an Error.
+          // eslint-disable-next-line prefer-promise-reject-errors
+          Promise.reject({ message: `${code} failure`, code }),
+        );
+
+        const error = await el.rawRequest(request).then(
+          () => {
+            throw new Error("expected rawRequest to reject");
+          },
+          (e: Error) => e,
+        );
+
+        expect(JSON.parse(error.message)).to.include({
+          message: `${code} failure`,
+          code,
+        });
+      });
+    }
+  });
+
   it("normalizes legacy string navigate input before forwarding", async () => {
     const el = await fixture<CortiEmbedded>(
       html`<corti-embedded baseurl=${validBaseURL}></corti-embedded>`,
