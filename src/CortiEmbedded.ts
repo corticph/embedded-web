@@ -736,12 +736,16 @@ export class CortiEmbedded extends LitElement implements CortiEmbeddedAPI {
     }
 
     try {
-      const response = await this.postMessageHandler.postMessage({
-        type: "CORTI_EMBEDDED",
-        version: "v1",
-        action: "rawRequest",
-        payload: request,
-      });
+      // No timeout: slow Corti API calls must not reject while a mutation may still succeed.
+      const response = await this.postMessageHandler.postMessage(
+        {
+          type: "CORTI_EMBEDDED",
+          version: "v1",
+          action: "rawRequest",
+          payload: request,
+        },
+        null,
+      );
 
       if (response.success && response.payload) {
         return response.payload as RawRequestResponse;
