@@ -543,6 +543,7 @@ export class CortiEmbedded extends LitElement implements CortiEmbeddedAPI {
         },
         applicationVersion: "",
         currentUrl: "",
+        hasInteraction: false,
         interaction: null,
         isMedicalDevice: false,
       };
