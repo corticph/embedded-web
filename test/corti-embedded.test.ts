@@ -547,6 +547,7 @@ describe("CortiEmbedded", () => {
       },
       applicationVersion: "1.0.0",
       currentUrl: "https://example.com",
+      hasInteraction: false,
       interaction: null,
       isMedicalDevice: false,
     };
@@ -793,6 +794,7 @@ describe("CortiEmbedded", () => {
       },
       applicationVersion: "",
       currentUrl: "",
+      hasInteraction: false,
       interaction: null,
       isMedicalDevice: false,
     });
