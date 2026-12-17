@@ -58,6 +58,7 @@ const embeddedIntegrationFrameHtml = `<!doctype html>
             user: { id: 'integration-user', email: 'integration@example.test' }
           },
           currentUrl: '/summary',
+          hasInteraction: false,
           interaction: null
         },
         getTemplates: {

@@ -70,6 +70,7 @@ export type GetStatusResponse = {
   };
   applicationVersion: string;
   currentUrl: string;
+  hasInteraction: boolean;
   interaction: EmbeddedInterviewDetails | null;
 } & MedicalDeviceStatus;
 

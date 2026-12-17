@@ -240,6 +240,7 @@ describe("CortiEmbedded browser integration", () => {
     );
     expect(status.auth.isAuthenticated).to.equal(true);
     expect(status.currentUrl).to.equal("/summary");
+    expect(status.hasInteraction).to.equal(false);
 
     const templates = await captureRequest(el, requestEvents, () =>
       el.getTemplates(),
