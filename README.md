@@ -362,6 +362,7 @@ Returns:
 - `auth`: `{ isAuthenticated, user? }`
 - `applicationVersion`: version of the embedded Corti Assistant
 - `currentUrl`: current URL inside the iframe
+- `hasInteraction`: boolean indicating whether an interaction exists
 - `interaction`: details of the open interaction, or `null`
 - `isMedicalDevice`: whether the running build is a medical device. When `true`, `medicalDevice` contains `buildDate`, `deviceIdentifier`, and `udi`.
 
